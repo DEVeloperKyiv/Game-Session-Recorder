@@ -48,7 +48,7 @@ void add_session_v(string name_game) { // add session to VECTOR
 
 void add_session_f(){ // add session to FILE
 
-    std::fstream session_file("\\x64\\sessions.txt", std::ios::app);
+    std::fstream session_file("sessions.txt", std::ios::app);
     if (session_file.is_open()) {
         //cout << "\nfile open for writing\n";//DEBUG
 
@@ -59,7 +59,7 @@ void add_session_f(){ // add session to FILE
         cin >> name_game;
         sessions.push_back({ game_count, name_game });
 
-        new_line = std::to_string(session_count_f) + ", " + name_game + ", "; // string to be written to the file
+        new_line = std::to_string(session_count_f) + "," + name_game + ","; // string to be written to the file
 
         cout << "input player name, or input - to stop\n";    //DEBUG
         cin >> player;
@@ -78,25 +78,25 @@ void add_session_f(){ // add session to FILE
         //cout << "\nwriteline = " << new_line << "\n";       //DEBUG
         session_file.close();
     } 
-    else cout << "add_session_f() failed to open file";
+    else cout << "add_session_f() failed to open file\n";
 }
 
 int extract_session_id(string line) {   // assume line format is: [session_id], [game_name], [players_v]
     //cout << "id = " << line.substr(0, line.find(','));
     return std::stoi(line.substr(0, line.find(',')));
 }
-string extract_game_name(string line) { // assume line format is: [session_id], [game_name], [players_v]
-    string temp_line = line.substr(line.find(',') + 2);
+string extract_game_name(string line) { // assume line format is: [session_id],[game_name],[players_v]
+    string temp_line = line.substr(line.find(',') + 1);
     //cout << " g name = " << temp_line.substr(0, temp_line.find(','));
     return temp_line.substr(0, temp_line.find(','));
 }
 vector<string> extract_players(string line) {
     vector<string> players_v;
 
-    line = line.substr(line.find(',') + 2, line.size()); // remove id from left
+    line = line.substr(line.find(',') + 1, line.size()); // remove id from left
     //cout << " reading = " << line;
 
-    line = line.substr(line.find(',') + 2, line.size()); // remove game_name from left
+    line = line.substr(line.find(',') + 1, line.size()); // remove game_name from left
     //cout << " reading = " << line;                                //DEBUG
 
     string player_name;
@@ -138,13 +138,13 @@ void file_to_vector() {
         //cout << "file converted"; //DEBUG
     }
     else {
-        cout << "error f_to_v file opening";
+        cout << "error f_to_v file opening\n";
     }
 }
 
 void view_session_v(int id) { // view session from VECTOR
     
-    if (id <= game_count - 1) {
+    if (id <= game_count - 1 and id >= 0) {
         Session x = sessions[id];
         string players_s = "";
         for (int i = 0; i < x.m_players.size(); i++) {
@@ -229,7 +229,9 @@ void count_sessions() { // updates session_count_f
         }
         session_file.close();
     }
-    else cout << "\ncount_sessions failed to open file\n";
+    else {
+        cout << "\ncount_sessions failed to open file\n";
+    }
 }
 void view_sessions_by_name(string game_name) {
     for (int i = 0; i < sessions.size(); i++) {
@@ -244,7 +246,7 @@ void view_all() {
     }
 }
 
-void view_player_stats(string player_name) {
+int view_player_stats(string player_name) {
     int total_played = 0;
     vector<int> sessions_played;
     vector<Game> games_played;
@@ -268,7 +270,11 @@ void view_player_stats(string player_name) {
         }
     }
 
-    cout << "| Total sessions played = " << total_played << " | ";
+    if (total_played == 0) {
+        cout << "No player found with name '" << player_name << "'\n";
+        return -1;
+    }
+    cout << "\n| Total sessions played = " << total_played << " | ";
     cout << "ID's of sessions played by " << player_name << ": ";
     for (int i = 0; i < sessions_played.size(); i++) {
         cout << sessions_played[i] << " ";
@@ -277,7 +283,7 @@ void view_player_stats(string player_name) {
     for (int i = 0; i < games_played.size(); i++) {
         cout << "| " << games_played[i].m_name << " = " << games_played[i].m_playcount << endl;
     }
-    
+    return 0;
 }
 
 bool compare_game_names(Session s1, Session s2) {
@@ -302,6 +308,15 @@ void prompt() {
 
 int main()
 {
+    std::fstream session_file("sessions.txt", std::ios::in);
+
+    if (!session_file.is_open()) {
+        std::fstream new_file("sessions.txt", std::ios::out);
+        new_file.close();
+        cout << "\nnew file created\n";
+    }
+    else session_file.close();
+
     char key;
 
     cout << "Game Session Recorder now running\n";
