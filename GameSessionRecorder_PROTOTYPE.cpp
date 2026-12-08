@@ -6,9 +6,6 @@
 #include <vector>
 #include <algorithm>
 
-//THIS IS A TEST COMMENT TO TEST GIT
-
-
 // SESSION DATA STORAGE FORMAT (in a text file)
 // [session_id], [game_name], [players]
 // [players] = [p1], [p2], [p3] ... [pn]
@@ -157,7 +154,6 @@ void view_session_v(int id) { // view session from VECTOR
         cout <<   "| ID: " <<x.m_id 
               << " | Game: " << x.m_game_name 
               << " | Players: " << players_s << " |\n";
-
     }
     else cout << "such id does not exist\n";
 }
@@ -323,13 +319,20 @@ int main()
         }
         // view a session by its id
         if (key == 'v') {
-            int id;
+            string id;
             cout << "\ninput session ID to view: ";
-            if (cin >> id) {
-                cout << endl;
-                view_session_v(id);
+            cin >> id;
+            bool isValid = true;
+            for (char c : id) {
+                if (!isdigit(c)) {
+                    cout << "non digit ID entered\n";
+                    isValid = false;
+                }
             }
-            else cout << "\nnon digit ID entered\n";
+            if (isValid) {
+                cout << endl;
+                view_session_v(stoi(id));
+            }
         }
         if (key == 'g') {
             string game_name;
